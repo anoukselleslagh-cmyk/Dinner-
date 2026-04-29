@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111110">
+<title>Dinner Sorted · Barcelona</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#D85A30;--coral2:#F07040;--coral-d:#7A2F12;--coral-bg:rgba(216,90,48,.12);
+  --green:#3E7E1E;--green-bg:rgba(62,126,30,.14);
+  --bg:#111110;--bg2:#1C1C1A;--bg3:#252523;--bg4:#2E2E2B;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --text:#F2EFE9;--text2:#A09D97;--text3:#6B6864;
+  --r:16px;--r2:12px;--r3:20px;
+  --safe-bottom:max(20px,env(safe-area-inset-bottom));
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overscroll-behavior:none}
+a{color:inherit;text-decoration:none}
+button{font-family:'DM Sans',sans-serif;cursor:pointer}
+img{display:block}
+
+#app{max-width:430px;margin:0 auto;min-height:100dvh;position:relative}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;
+  background:rgba(17,17,16,.92);backdrop-filter:blur(16px) saturate(1.4);
+  border-top:.5px solid var(--border);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:10px 0 var(--safe-bottom);z-index:200
+}
+.nav-btn{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.02em}
+.nav-btn.on{color:var(--coral)}
+.nav-btn svg{width:20px;height:20px;stroke-width:1.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── PAGE SHELL ── */
+.page{min-height:100dvh;padding-bottom:80px;animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* ── HOME ── */
+.hero{
+  position:relative;min-height:100dvh;display:flex;flex-direction:column;
+  justify-content:flex-end;padding:24px 20px calc(var(--safe-bottom) + 70px)
+}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(to top,#111110 28%,rgba(17,17,16,.6) 60%,rgba(17,17,16,.1))}
+.hero-body{position:relative;z-index:2}
+.hero-tag{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--coral);margin-bottom:10px}
+.hero-h1{font-family:'Playfair Display',serif;font-size:48px;line-height:1.05;margin-bottom:10px}
+.hero-sub{font-size:15px;color:var(--text2);line-height:1.55;margin-bottom:36px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero-card{
+  position:relative;border-radius:var(--r3);overflow:hidden;
+  border:none;text-align:left;padding:0;background:var(--bg3);
+  transition:transform .15s,opacity .15s;min-height:170px
+}
+.hero-card:active{transform:scale(.96);opacity:.85}
+.hc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc-grad{position:absolute;inset:0}
+.hc-cook .hc-grad{background:linear-gradient(150deg,rgba(120,40,10,.7) 0%,rgba(216,90,48,.3) 100%)}
+.hc-eat .hc-grad{background:linear-gradient(150deg,rgba(20,20,18,.85) 0%,rgba(40,40,36,.5) 100%)}
+.hc-body{position:relative;z-index:2;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.hc-label{font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:5px}
+.hc-title{font-family:'Playfair Display',serif;font-size:20px;color:#fff;line-height:1.2;margin-bottom:5px}
+.hc-desc{font-size:11px;color:rgba(255,255,255,.65);line-height:1.45}
+.hero-wide{grid-column:1/-1;min-height:120px}
+
+/* ── BADGE ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px}
+.b-white{background:rgba(255,255,255,.14);color:rgba(255,255,255,.88)}
+.b-dark{background:var(--bg4);color:var(--text2);border:.5px solid var(--border)}
+.b-coral{background:var(--coral-bg);color:#F07A50}
+.b-green{background:var(--green-bg);color:#6DB84A}
+
+/* ── SETUP / SETTINGS ── */
+.setup-wrap{padding:52px 24px 0}
+.setup-logo{font-family:'Playfair Display',serif;font-size:32px;margin-bottom:6px}
+.setup-sub{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:32px}
+.setup-section{margin-bottom:28px}
+.setup-section h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+.setup-section p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px}
+.input-row{display:flex;gap:8px;margin-bottom:10px}
+.api-input{
+  flex:1;background:var(--bg3);border:.5px solid var(--border2);border-radius:var(--r2);
+  padding:13px 16px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .15s
+}
+.api-input:focus{border-color:var(--coral)}
+.api-input::placeholder{color:var(--text3)}
+.btn{
+  padding:13px 20px;border-radius:var(--r2);font-size:14px;font-weight:600;border:none;
+  transition:opacity .15s;white-space:nowrap
+}
+.btn:active{opacity:.8}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:.5px solid var(--border2)}
+.key-hint{font-size:11px;color:var(--text3);line-height:1.5;margin-top:6px}
+.key-link{color:var(--coral);text-decoration:underline;text-underline-offset:2px}
+.key-saved{font-size:12px;color:#6DB84A;margin-top:8px;display:none}
+
+/* ── COOK PAGE ── */
+.cook-wrap{padding:52px 20px 0}
+.page-h1{font-family:'Playfair Display',serif;font-size:28px;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:14px;color:var(--text2);margin-bottom:20px}
+.main-btn{
+  width:100%;background:var(--coral);color:#fff;border:none;border-radius:var(--r);
+  padding:16px;font-size:15px;font-weight:600;margin-bottom:20px;transition:opacity .15s
+}
+.main-btn:active{opacity:.82}
+.main-btn:disabled{opacity:.45;cursor:default}
+
+.loading-box{text-align:center;padding:60px 20px}
+.spinner{width:34px;height:34px;border:2.5px solid rgba(255,255,255,.08);border-top-color:var(--coral);border-radius:50%;animation:spin .65s linear infinite;margin:0 auto 14px}
+.loading-box p{font-size:14px;color:var(--text2)}
+
+.err-box{background:rgba(216,90,48,.12);border-radius:var(--r2);padding:16px;text-align:center;font-size:14px;color:#F07A50}
+.err-box button{margin-top:10px;background:var(--coral);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer}
+
+.meal-card{border-radius:var(--r3);overflow:hidden;background:var(--bg2);animation:fadeUp .35s ease both}
+.meal-photo-wrap{position:relative;height:230px;overflow:hidden;background:var(--bg3)}
+.meal-photo{width:100%;height:100%;object-fit:cover}
+.meal-photo-fade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg2) 0%,transparent 55%)}
+.meal-photo-info{position:absolute;bottom:14px;left:16px;right:16px}
+.meal-name{font-family:'Playfair Display',serif;font-size:26px;color:#fff;line-height:1.15;margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.meal-badges{display:flex;gap:7px;flex-wrap:wrap}
+
+.meal-body{padding:18px 18px 20px}
+.meal-desc{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:22px}
+.sec-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:12px}
+
+.ing-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border);cursor:pointer;transition:opacity .15s}
+.ing-row:last-child{border-bottom:none}
+.ing-row.done{opacity:.3}
+.chk{width:20px;height:20px;border-radius:5px;border:1.5px solid rgba(255,255,255,.2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.chk.on{background:var(--coral);border-color:var(--coral)}
+.chk.on::after{content:'✓';color:#fff;font-size:10px;font-weight:700}
+.ing-info{flex:1}
+.ing-name{font-size:14px;font-weight:500;color:var(--text)}
+.ing-amount{font-size:12px;color:var(--text3);margin-top:2px}
+.ing-price{font-size:13px;color:var(--coral2);font-weight:600}
+
+.step-row{display:flex;gap:10px;margin-bottom:12px;align-items:flex-start}
+.step-n{width:22px;height:22px;background:var(--coral);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;margin-top:3px}
+.step-t{font-size:13px;line-height:1.65;color:var(--text2)}
+
+.no-key-notice{background:var(--bg2);border-radius:var(--r);padding:16px;text-align:center;margin:0 0 20px}
+.no-key-notice p{font-size:14px;color:var(--text2);margin-bottom:10px}
+
+/* ── TAKEAWAY ── */
+.ta-wrap{padding:52px 20px 0}
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.frow{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.frow::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0;background:var(--bg3);border:.5px solid var(--border);color:var(--text2);
+  border-radius:20px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;
+  white-space:nowrap;border:none;font-family:'DM Sans',sans-serif;transition:background .12s,color .12s
+}
+.chip.on{background:var(--coral);color:#fff}
+
+.random-btn{
+  width:100%;background:var(--bg2);border:.5px solid var(--border2);color:var(--text);
+  border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+  font-size:14px;font-weight:500;margin-bottom:14px;transition:background .12s
+}
+.random-btn:active{background:var(--bg4)}
+.random-btn span:last-child{font-size:18px;color:var(--coral)}
+
+.pick-banner{
+  background:linear-gradient(135deg,var(--coral-d),var(--coral));
+  border-radius:var(--r3);padding:18px 18px 16px;margin-bottom:16px;animation:fadeUp .28s ease
+}
+.pick-label{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:5px}
+.pick-name{font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:3px}
+.pick-meta{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:10px}
+.pick-tip{font-size:13px;color:rgba(255,255,255,.85);line-height:1.55;font-style:italic;margin-bottom:12px}
+.map-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.18);padding:7px 14px;border-radius:20px}
+
+.spot-list{display:flex;flex-direction:column;gap:9px}
+.spot-card{background:var(--bg2);border-radius:var(--r);overflow:hidden;border:.5px solid var(--border)}
+.spot-bar{height:3px}
+.cat-tapas .spot-bar{background:#D85A30}
+.cat-sandwiches .spot-bar{background:#BA7517}
+.cat-fastfood .spot-bar{background:#888780}
+.cat-pizza .spot-bar{background:#D4537E}
+.cat-asian .spot-bar{background:#1D9E75}
+.cat-mexican .spot-bar{background:#639922}
+.cat-market .spot-bar{background:#7F77DD}
+.cat-healthy .spot-bar{background:#378ADD}
+.spot-inner{padding:13px 14px}
+.spot-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.spot-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.spot-type{font-size:12px;color:var(--text3)}
+.map-btn{background:var(--bg4);border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:600;color:var(--coral);flex-shrink:0;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.spot-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.spot-tip{font-size:12px;color:var(--text2);line-height:1.5;font-style:italic}
+.no-spots{text-align:center;padding:48px 20px;color:var(--text2);font-size:14px}
+
+/* ── SETTINGS ── */
+.settings-wrap{padding:52px 24px 0}
+.saved-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#6DB84A;background:var(--green-bg);padding:4px 10px;border-radius:20px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ─────────────────────────────────────
+   DATA
+───────────────────────────────────── */
+const SPOTS = [
+  // TAPAS & SPANISH
+  {id:1,cat:'tapas',name:'Bar Celta',type:'Galician tapas',price:1,walk:3,area:'Carrer de la Mercè 16',tip:'Pulpo a feira and cheap house wine. Tiny and packed — get there before 9pm.',map:'Bar+Celta+Barcelona+Merced'},
+  {id:2,cat:'tapas',name:'El Xampanyet',type:'Cava bar & tapas',price:1,walk:5,area:'C/ Montcada 22, El Born',tip:'House cava and anchovies. One of the best cheap spots in the city. Cash only.',map:'El+Xampanyet+Barcelona'},
+  {id:3,cat:'tapas',name:'Bar del Pla',type:'Modern Catalan tapas',price:2,walk:5,area:'C/ Montcada 2, El Born',tip:'Great croquetas, vermut and natural wines. More refined than typical Gothic spots.',map:'Bar+del+Pla+Barcelona'},
+  {id:4,cat:'tapas',name:'La Pepita',type:'Tapas & montaditos',price:1,walk:10,area:'C/ de Montserrat 9',tip:'Tiny spot with cheap montaditos. Ask for the daily specials — best value.',map:'La+Pepita+tapas+Barcelona'},
+  {id:5,cat:'tapas',name:'Cervecería Catalana',type:'Tapas bar',price:2,walk:18,area:'C/ Mallorca 236, Eixample',tip:'Montaditos and pintxos. Worth the walk. Go before 8pm or expect a queue.',map:'Cerveceria+Catalana+Barcelona'},
+  {id:6,cat:'tapas',name:'La Cova Fumada',type:'Traditional tapas',price:1,walk:18,area:'C/ del Baluard 56, Barceloneta',tip:'Birthplace of the bomba. Cash only, closes when food runs out — aim for 9am.',map:'La+Cova+Fumada+Barcelona'},
+  {id:7,cat:'tapas',name:'Bar Marsella',type:'Historic bar & bites',price:1,walk:9,area:'C/ de Sant Pau 65, El Raval',tip:"One of Barcelona's oldest bars (1820). Absinthe, cheap drinks, great atmosphere.",map:'Bar+Marsella+Barcelona'},
+  // BOCADILLOS & SANDWICHES
+  {id:8,cat:'sandwiches',name:'Conesa Entrepans',type:'Bocadillos',price:1,walk:2,area:'Pl. de la Llibertat 1',tip:'Barcelona institution since 1951. Try the butifarra sandwich. Queue moves fast.',map:'Conesa+Entrepans+Barcelona'},
+  {id:9,cat:'sandwiches',name:'Buenas Migas',type:'Focaccia & salads',price:1,walk:5,area:"C/ dels Boters 4, Gòtic",tip:'Lighter option — soups, focaccia, fresh salads. Great for something healthy and quick.',map:'Buenas+Migas+Barcelona+Boters'},
+  {id:10,cat:'sandwiches',name:'Bar Cañete',type:'Montaditos & tapas',price:2,walk:7,area:"C/ de la Unió 17",tip:'Quality montaditos and excellent canned fish. Sit at the bar for the full experience.',map:'Bar+Cañete+Barcelona'},
+  {id:11,cat:'sandwiches',name:'La Llavor dels Orígens',type:'Catalan deli & bocadillos',price:2,walk:6,area:'C/ de la Vidrieria 6, El Born',tip:'Traditional Catalan products. Great for an authentic bocadillo or curated snack plate.',map:'La+Llavor+dels+Origens+Barcelona'},
+  // FAST FOOD
+  {id:12,cat:'fastfood',name:'Kebab on Carrer Ferran',type:'Doner kebab',price:1,walk:2,area:"C/ de Ferran, Gòtic",tip:'Several spots on this street. Go for the durum wrap over the pita. Open late.',map:'Kebab+Carrer+Ferran+Barcelona'},
+  {id:13,cat:'fastfood',name:'Falafel spots El Raval',type:'Falafel & Middle Eastern',price:1,walk:8,area:"C/ del Carme, El Raval",tip:'Several falafel spots around Carme and Jerusalem. Fresh, filling, and under €5.',map:'falafel+carrer+carme+barcelona'},
+  {id:14,cat:'fastfood',name:"McDonald's Las Ramblas",type:'Fast food',price:1,walk:6,area:'La Rambla 109',tip:'Open 24h. Walk in from the side entrance on a side street — shorter queue.',map:'McDonalds+Las+Ramblas+Barcelona'},
+  {id:15,cat:'fastfood',name:'Burger King Ramblas',type:'Fast food',price:1,walk:7,area:'La Rambla 55',tip:'Download the app for app-only combos — saves €2–3 vs counter prices.',map:'Burger+King+Ramblas+Barcelona'},
+  {id:16,cat:'fastfood',name:'UDON Gothic',type:'Asian noodles',price:2,walk:9,area:'Portal de l\'Àngel area',tip:'Fast, solid noodles for a solo dinner. Ramen and wok bowls from €8. Convenient.',map:'UDON+Portal+Angel+Barcelona'},
+  // PIZZA & ITALIAN
+  {id:17,cat:'pizza',name:'Pizza by the slice – Raval',type:'Pizza al corte',price:1,walk:7,area:'El Raval / C/ Nou de la Rambla',tip:'Several slice spots scattered around El Raval. €3–4 a slice. Perfect for a quick bite.',map:'pizza+corte+El+Raval+Barcelona'},
+  {id:18,cat:'pizza',name:'La Bella Napoli',type:'Neapolitan pizza',price:2,walk:22,area:'C/ de Margarit 14, Poble Sec',tip:'Worth the extra walk. Proper wood-oven Neapolitan. One of the best in the city.',map:'La+Bella+Napoli+Barcelona'},
+  {id:19,cat:'pizza',name:'Fratelli Figurato',type:'Neapolitan pizza & pasta',price:2,walk:13,area:'C/ Consell de Cent 297, Eixample',tip:'Excellent authentic Neapolitan. Lunch menu is exceptional value — go on a weekday.',map:'Fratelli+Figurato+Barcelona'},
+  {id:20,cat:'pizza',name:'Premiata Forneria',type:'Pizza & bread',price:2,walk:10,area:'C/ del Doctor Dou 12, El Raval',tip:'Fantastic dough, quality toppings. Good whole pizzas to share or eat solo.',map:'Premiata+Forneria+Barcelona'},
+  // ASIAN
+  {id:21,cat:'asian',name:'Mosquito',type:'Asian tapas bar',price:2,walk:6,area:'C/ dels Carders 46, El Born',tip:'Creative Asian tapas: dumplings, bao buns, spring rolls. Fun and affordable. Book weekends.',map:'Mosquito+Barcelona'},
+  {id:22,cat:'asian',name:'Ramen spots El Born',type:'Japanese ramen & donburi',price:2,walk:8,area:'El Born area',tip:'Several ramen places around El Born. Lunch menus under €10 including a bowl and drink.',map:'ramen+El+Born+Barcelona'},
+  {id:23,cat:'asian',name:'Chinese menú del día – Raval',type:'Chinese restaurant',price:1,walk:8,area:'El Raval',tip:'Many Chinese restaurants with an unbeatable 3-course menú for €8–10. Ask for "el menú".',map:'chinese+restaurant+El+Raval+Barcelona'},
+  {id:24,cat:'asian',name:'Thai restaurants – Eixample',type:'Thai',price:2,walk:14,area:'Eixample',tip:'A few solid Thai spots around Eixample. Lunch menus around €10. BKK Restaurant is good.',map:'Thai+restaurant+Eixample+Barcelona'},
+  {id:25,cat:'asian',name:'Sushi and Poke – El Born',type:'Sushi / poke bowls',price:2,walk:9,area:'El Born / Sant Pere',tip:'Multiple sushi and poke spots in the Born area. Deliveroo/Glovo often have deals here.',map:'sushi+El+Born+Barcelona'},
+  // MEXICAN & BURRITOS
+  {id:26,cat:'mexican',name:'El Rincón Maya',type:'Mexican restaurant',price:1,walk:5,area:"C/ del Correu Vell 8, Gòtic",tip:'Cheap and filling in the heart of Gothic. Burritos, tacos, and great guacamole.',map:'El+Rincon+Maya+Barcelona'},
+  {id:27,cat:'mexican',name:'Burrito & Blues',type:'Tex-Mex',price:2,walk:11,area:'C/ dels Escudellers 15',tip:'Good-sized burritos and nachos. Casual, late-night friendly, solid for a solo dinner.',map:'Burrito+Blues+Barcelona'},
+  // MARKET
+  {id:28,cat:'market',name:'Mercat de Santa Caterina',type:'Market & prepared food',price:1,walk:8,area:'Av. Francesc Cambó 16, El Born',tip:'Way cheaper and less touristy than Boqueria. Great prepared food stalls inside the market.',map:'Mercat+Santa+Caterina+Barcelona'},
+  {id:29,cat:'market',name:'La Boqueria (select stalls)',type:'Market & fresh food',price:2,walk:8,area:'La Rambla 91',tip:'Avoid tourist traps at the entrance. Head to the back stalls for local prices and real food.',map:'La+Boqueria+Barcelona'},
+  // HEALTHY
+  {id:30,cat:'healthy',name:'Casa Delfín',type:'Mediterranean',price:2,walk:6,area:'Pg. del Born 36',tip:'Beautiful Mediterranean food: fish, vegetables, fresh flavors. Excellent weekday lunch menu.',map:'Casa+Delfin+Born+Barcelona'},
+  {id:31,cat:'healthy',name:'Poke bowls – El Born',type:'Poke & salad bowls',price:2,walk:7,area:'El Born / Gòtic area',tip:'Several poke spots around Born. Fresh and filling. Check Glovo for deals — often cheaper.',map:'poke+bowl+El+Born+Barcelona'},
+  {id:32,cat:'healthy',name:'Vegan spots – Gòtic & Raval',type:'Vegan & vegetarian',price:2,walk:9,area:'El Raval / Gòtic',tip:'Growing vegan scene. Teresa Carles and Veggie Garden are both solid. Lunch menus from €9.',map:'vegan+restaurant+Gothic+Barcelona'},
+];
+
+const PRICE_MAP = {1:'€',2:'€€',3:'€€€'};
+const RANGE_MAP = {1:'€4–8',2:'€8–14',3:'€14+'};
+const CAT_MAP = {
+  tapas:'Tapas & Spanish',sandwiches:'Bocadillos',fastfood:'Fast Food',
+  pizza:'Pizza',asian:'Asian',mexican:'Mexican & Burritos',market:'Market',healthy:'Healthy'
+};
+const CAT_EMOJI = {
+  tapas:'🥘',sandwiches:'🥖',fastfood:'🌯',pizza:'🍕',asian:'🍜',mexican:'🌮',market:'🛒',healthy:'🥗'
+};
+
+/* ─────────────────────────────────────
+   STATE
+───────────────────────────────────── */
+let VIEW = 'home';  // home | cook | eat | settings
+let MEAL = null;
+let COOK_LOADING = false;
+let COOK_ERR = null;
+let CHECKED = {};
+let CAT_F = 'all';
+let PRICE_F = 0;
+let PICKED = null;
+let API_KEY = localStorage.getItem('ds_api_key') || '';
+
+const MEAL_CATEGORIES = ['Beef','Chicken','Seafood','Vegetarian','Lamb','Pork'];
+const SYSTEM = `You are a dinner assistant for someone in Barcelona's Gothic Quarter near the Cathedral. Suggest ONE healthy, budget-friendly dinner: under €6 total ingredients, under 15 minutes to cook. No dietary restrictions — be creative. Rotate through different cuisines: Mediterranean, Asian, Middle Eastern, Mexican, etc. Avoid pasta or egg-based mains.
+Ingredients must be available at Mercadona or Lidl Barcelona. Return ONLY valid JSON — no markdown, no backticks:
+{"name":"meal name","description":"one appetizing sentence","category":"beef OR chicken OR seafood OR pasta OR vegan OR vegetarian OR lamb OR pork","time":"X min","cost":"~€X.XX","ingredients":[{"item":"name","amount":"quantity","price":"~€X.XX"}],"steps":["step 1","step 2","step 3","step 4"]}`;
+
+/* ─────────────────────────────────────
+   APP
+───────────────────────────────────── */
+const $app = document.getElementById('app');
+
+$app.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');    if(nav){ go(nav.dataset.nav); return; }
+  const fc = e.target.closest('[data-fc]');      if(fc){ CAT_F = fc.dataset.fc; PICKED=null; render(); return; }
+  const fp = e.target.closest('[data-fp]');      if(fp){ PRICE_F = +fp.dataset.fp; PICKED=null; render(); return; }
+  const chk = e.target.closest('[data-chk]');    if(chk){ CHECKED[+chk.dataset.chk] = !CHECKED[+chk.dataset.chk]; render(); return; }
+  const rand = e.target.closest('#randBtn');     if(rand){ pickRandom(); return; }
+  const suggest = e.target.closest('#suggestBtn'); if(suggest){ suggestMeal(); return; }
+  const retry = e.target.closest('#retryBtn');   if(retry){ suggestMeal(); return; }
+  const saveKey = e.target.closest('#saveKey');  if(saveKey){ saveApiKey(); return; }
+  const clearKey = e.target.closest('#clearKey'); if(clearKey){ clearApiKey(); return; }
+});
+
+function go(v){ VIEW=v; render(); if(v==='cook'&&!MEAL&&!COOK_LOADING) suggestMeal(); }
+
+/* ─────────────────────────────────────
+   MEAL LOGIC
+───────────────────────────────────── */
+async function suggestMeal() {
+  if(!API_KEY){ COOK_ERR='no_key'; render(); return; }
+  COOK_LOADING=true; MEAL=null; CHECKED={}; COOK_ERR=null; render();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': API_KEY,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: SYSTEM,
+        messages:[{role:'user',content:'Suggest a creative, different dinner for tonight.'}]
+      })
+    });
+    if(!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const raw = data.content[0].text.replace(/```json[\s\S]*?```|```/g,'').trim();
+    MEAL = JSON.parse(raw);
+    CHECKED = {};
+    await fetchPhoto();
+  } catch(err) {
+    COOK_ERR = String(err).includes('401') ? 'bad_key' : 'error';
+  }
+  COOK_LOADING=false; render();
+}
+
+async function fetchPhoto(){
+  if(!MEAL) return;
+  try {
+    // Try exact name search
+    const r1 = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(MEAL.name)}`);
+    const d1 = await r1.json();
+    if(d1.meals?.[0]){ MEAL.img = d1.meals[0].strMealThumb; return; }
+    // Fallback: category
+    const catMap = {beef:'Beef',chicken:'Chicken',seafood:'Seafood',pasta:'Pasta',vegan:'Vegan',vegetarian:'Vegetarian',lamb:'Lamb',pork:'Pork'};
+    const cat = catMap[MEAL.category]||'Chicken';
+    const r2 = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${cat}`);
+    const d2 = await r2.json();
+    if(d2.meals?.length){
+      const pick = d2.meals[Math.floor(Math.random()*Math.min(20,d2.meals.length))];
+      MEAL.img = pick.strMealThumb;
+    }
+  } catch(e){}
+}
+
+/* ─────────────────────────────────────
+   SETTINGS
+───────────────────────────────────── */
+function saveApiKey(){
+  const val = document.getElementById('apiInput')?.value?.trim();
+  if(!val) return;
+  API_KEY = val;
+  localStorage.setItem('ds_api_key', val);
+  const saved = document.getElementById('keySaved');
+  if(saved){ saved.style.display='flex'; setTimeout(()=>{saved.style.display='none';},2500); }
+}
+function clearApiKey(){
+  API_KEY=''; localStorage.removeItem('ds_api_key');
+  render();
+}
+
+/* ─────────────────────────────────────
+   TAKEAWAY LOGIC
+───────────────────────────────────── */
+function filtered(){
+  return SPOTS.filter(s=>{
+    if(CAT_F!=='all'&&s.cat!==CAT_F) return false;
+    if(PRICE_F>0&&s.price!==PRICE_F) return false;
+    return true;
+  }).sort((a,b)=>a.walk-b.walk);
+}
+
+function pickRandom(){
+  const list = filtered();
+  if(!list.length) return;
+  const prev = PICKED;
+  let next;
+  do { next = list[Math.floor(Math.random()*list.length)]; } while(next===prev&&list.length>1);
+  PICKED = next; render();
+}
+
+/* ─────────────────────────────────────
+   RENDER
+───────────────────────────────────── */
+function render(){
+  $app.innerHTML = `
+    ${page()}
+    ${nav()}
+  `;
+}
+
+function nav(){
+  const tabs = [
+    {k:'home',icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',label:'Home'},
+    {k:'cook',icon:'<path d="M12 2a7 7 0 0 1 7 7c0 4.5-5.5 10-7 13-1.5-3-7-8.5-7-13a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/>',label:'Cook'},
+    {k:'eat',icon:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',label:'Eat Out'},
+    {k:'settings',icon:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>',label:'Settings'},
+  ];
+  return `<nav class="nav">${tabs.map(t=>`
+    <button class="nav-btn ${VIEW===t.k?'on':''}" data-nav="${t.k}">
+      <svg viewBox="0 0 24 24">${t.icon}</svg>${t.label}
+    </button>`).join('')}</nav>`;
+}
+
+function page(){
+  if(VIEW==='home')     return renderHome();
+  if(VIEW==='cook')     return renderCook();
+  if(VIEW==='eat')      return renderEat();
+  if(VIEW==='settings') return renderSettings();
+  return '';
+}
+
+/* ── HOME ── */
+function renderHome(){
+  return `<div class="page">
+  <div class="hero">
+    <img class="hero-bg" src="https://source.unsplash.com/430x900/?food,dinner,candlelight" onerror="this.style.display='none'" alt="">
+    <div class="hero-grad"></div>
+    <div class="hero-body">
+      <p class="hero-tag">Barcelona · Gothic Quarter</p>
+      <h1 class="hero-h1">Dinner<br>Sorted.</h1>
+      <p class="hero-sub">Quick, healthy, cheap.<br>No thinking required.</p>
+      <div class="hero-grid">
+        <button class="hero-card hc-cook" data-nav="cook" style="grid-column:1/-1;min-height:180px;">
+          <img class="hc-img" src="https://source.unsplash.com/600x400/?cooking,healthy,home" onerror="this.style.display='none'" alt="">
+          <div class="hc-grad"></div>
+          <div class="hc-body">
+            <p class="hc-label">Cook at home</p>
+            <h2 class="hc-title">Tonight's dinner</h2>
+            <p class="hc-desc">AI suggests something healthy + cheap. Grocery list & recipe included.</p>
+            <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;">
+              <span class="badge b-white">⏱ Under 15 min</span>
+              <span class="badge b-white">💶 Under €6</span>
+            </div>
+          </div>
+        </button>
+        <button class="hero-card hc-eat" data-nav="eat" style="grid-column:1/-1;min-height:130px;">
+          <div class="hc-grad"></div>
+          <div class="hc-body">
+            <p class="hc-label">Order or go out</p>
+            <h2 class="hc-title">Spots nearby</h2>
+            <p class="hc-desc">32 curated places within 20 min, filtered by category and price.</p>
+            <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;">
+              <span class="badge b-dark">32 spots</span>
+              <span class="badge b-dark">Maps links</span>
+              <span class="badge b-dark">Filters</span>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+/* ── COOK ── */
+function renderCook(){
+  let inner = '';
+
+  if(COOK_ERR === 'no_key'){
+    inner = `<div class="no-key-notice">
+      <p>Add your Anthropic API key in Settings to get AI-powered meal suggestions.</p>
+      <button class="btn btn-coral" data-nav="settings">Go to Settings →</button>
+    </div>`;
+  } else if(COOK_LOADING){
+    inner = `<div class="loading-box"><div class="spinner"></div><p>Picking tonight's dinner...</p></div>`;
+  } else if(COOK_ERR === 'bad_key'){
+    inner = `<div class="err-box">API key looks incorrect. Check it in Settings.<button id="retryBtn">Try again</button></div>`;
+  } else if(COOK_ERR){
+    inner = `<div class="err-box">Something went wrong. Check your connection.<button id="retryBtn">Try again</button></div>`;
+  } else if(MEAL){
+    const imgHtml = MEAL.img
+      ? `<img class="meal-photo" src="${MEAL.img}" alt="${MEAL.name}" onerror="this.parentElement.style.background='var(--bg4)';this.style.display='none'">`
+      : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:72px;">${catEmoji(MEAL.category)}</div>`;
+    
+    const ings = MEAL.ingredients.map((g,i)=>`
+      <div class="ing-row ${CHECKED[i]?'done':''}" data-chk="${i}">
+        <div class="chk ${CHECKED[i]?'on':''}"></div>
+        <div class="ing-info">
+          <div class="ing-name" style="${CHECKED[i]?'text-decoration:line-through':''}">${g.item}</div>
+          <div class="ing-amount">${g.amount}</div>
+        </div>
+        <div class="ing-price">${g.price}</div>
+      </div>`).join('');
+    
+    const steps = MEAL.steps.map((s,i)=>`
+      <div class="step-row">
+        <div class="step-n">${i+1}</div>
+        <div class="step-t">${s}</div>
+      </div>`).join('');
+    
+    inner = `<div class="meal-card">
+      <div class="meal-photo-wrap">${imgHtml}
+        <div class="meal-photo-fade"></div>
+        <div class="meal-photo-info">
+          <h2 class="meal-name">${MEAL.name}</h2>
+          <div class="meal-badges">
+            <span class="badge b-white">⏱ ${MEAL.time}</span>
+            <span class="badge b-white">💶 ${MEAL.cost}</span>
+          </div>
+        </div>
+      </div>
+      <div class="meal-body">
+        <p class="meal-desc">${MEAL.description}</p>
+        <p class="sec-label">Grocery list</p>${ings}
+        <p class="sec-label" style="margin-top:22px;">How to make it</p>${steps}
+      </div>
+    </div>`;
+  }
+
+  return `<div class="page cook-wrap">
+    <h1 class="page-h1">Cook tonight</h1>
+    <p class="page-sub">Quick, healthy & under €6</p>
+    <button class="main-btn" id="suggestBtn" ${COOK_LOADING?'disabled':''}>
+      ${COOK_LOADING ? '✨ Finding something...' : (MEAL ? '🎲 Try a different meal' : '✨ Suggest tonight\'s dinner')}
+    </button>
+    ${inner}
+  </div>`;
+}
+
+/* ── EAT OUT ── */
+function renderEat(){
+  const cats = ['all',...Object.keys(CAT_MAP)];
+  const catChips = cats.map(c=>
+    `<button class="chip ${CAT_F===c?'on':''}" data-fc="${c}">${c==='all'?'🍽 All':CAT_EMOJI[c]+' '+CAT_MAP[c]}</button>`
+  ).join('');
+  const priceChips = [0,1,2].map(p=>
+    `<button class="chip ${PRICE_F===p?'on':''}" data-fp="${p}">${p===0?'Any price':PRICE_MAP[p]+' ('+RANGE_MAP[p]+')'}</button>`
+  ).join('');
+
+  const list = filtered();
+  
+  let pickedHtml = '';
+  if(PICKED){
+    const s = PICKED;
+    pickedHtml = `<div class="pick-banner">
+      <p class="pick-label">Tonight's pick</p>
+      <p class="pick-name">${s.name}</p>
+      <p class="pick-meta">${s.type} · ${s.area}</p>
+      <p class="pick-tip">"${s.tip}"</p>
+      <div style="display:flex;gap:7px;margin-top:6px;flex-wrap:wrap;">
+        <span class="badge b-white">${RANGE_MAP[s.price]}</span>
+        <span class="badge b-white">🚶 ${s.walk} min</span>
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=${s.map}" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Open in Maps
+      </a>
+    </div>`;
+  }
+
+  const cards = list.length ? list.map(s=>`
+    <div class="spot-card cat-${s.cat}">
+      <div class="spot-bar"></div>
+      <div class="spot-inner">
+        <div class="spot-top">
+          <div>
+            <div class="spot-name">${s.name}</div>
+            <div class="spot-type">${s.type}</div>
+          </div>
+          <a class="map-btn" href="https://maps.google.com/?q=${s.map}" target="_blank">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Maps
+          </a>
+        </div>
+        <div class="spot-chips">
+          <span class="badge b-coral">${RANGE_MAP[s.price]}</span>
+          <span class="badge b-dark">🚶 ${s.walk} min</span>
+          <span class="badge b-dark">${s.area.split(',').pop().trim()}</span>
+        </div>
+        <p class="spot-tip">${s.tip}</p>
+      </div>
+    </div>`).join('')
+  : `<div class="no-spots">No spots match this filter.<br>Try changing the category or price.</div>`;
+
+  return `<div class="page ta-wrap">
+    <h1 class="page-h1">Spots nearby</h1>
+    <p class="page-sub">${SPOTS.length} places · Gòtic + surrounding</p>
+    <div class="filters">
+      <div class="frow">${catChips}</div>
+      <div class="frow">${priceChips}</div>
+    </div>
+    <button class="random-btn" id="randBtn">
+      <span>🎲 Pick one for me tonight</span>
+      <span>→</span>
+    </button>
+    ${pickedHtml}
+    <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">
+      ${list.length} spot${list.length!==1?'s':''} ${CAT_F!=='all'?'· '+CAT_MAP[CAT_F]:''}
+    </div>
+    <div class="spot-list">${cards}</div>
+  </div>`;
+}
+
+/* ── SETTINGS ── */
+function renderSettings(){
+  return `<div class="page settings-wrap">
+    <h1 class="page-h1">Settings</h1>
+    <p class="page-sub" style="margin-bottom:28px;">Configure your API key to unlock AI-powered meal suggestions.</p>
+
+    ${API_KEY ? `<div class="saved-tag" style="display:flex;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      API key saved
+    </div>` : ''}
+
+    <div style="margin-bottom:24px;">
+      <p class="sec-label">Anthropic API Key</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px;">
+        Required for AI meal suggestions. Your key is stored locally on your device only — never sent anywhere except Anthropic's API.
+      </p>
+      <div class="input-row">
+        <input class="api-input" id="apiInput" type="password" placeholder="sk-ant-api03-..." value="${API_KEY}">
+        <button class="btn btn-coral" id="saveKey">Save</button>
+      </div>
+      <p id="keySaved" class="saved-tag" style="display:none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Saved!
+      </p>
+      <p class="key-hint">
+        Don't have a key? Get one free at 
+        <a class="key-link" href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key.
+        New accounts get free credits.
+      </p>
+    </div>
+
+    ${API_KEY ? `<button class="btn btn-ghost" id="clearKey" style="font-size:13px;">Remove saved key</button>` : ''}
+
+    <div style="margin-top:32px;padding-top:20px;border-top:.5px solid var(--border);">
+      <p class="sec-label">Add to home screen</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;">
+        <strong style="color:var(--text)">iOS Safari:</strong> tap the Share button → "Add to Home Screen"<br>
+        <strong style="color:var(--text)">Android Chrome:</strong> tap the menu → "Add to Home Screen"
+      </p>
+    </div>
+  </div>`;
+}
+
+/* ── UTILS ── */
+function catEmoji(c){
+  const m={beef:'🥩',chicken:'🍗',seafood:'🐟',pasta:'🍝',vegan:'🥦',vegetarian:'🥗',lamb:'🫙',pork:'🥓'};
+  return m[c]||'🍽️';
+}
+
+/* ─────────────────────────────────────
+   BOOT
+───────────────────────────────────── */
+render();
+</script>
+</body>
+</html>

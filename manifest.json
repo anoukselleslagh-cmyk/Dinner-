@@ -1,0 +1,17 @@
+{
+  "name": "Dinner Sorted · Barcelona",
+  "short_name": "Dinner",
+  "description": "Quick dinner suggestions and cheap spots near Barcelona Gothic Quarter",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111110",
+  "theme_color": "#111110",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23D85A30'/><text y='.9em' font-size='75' x='12'>🍽</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
